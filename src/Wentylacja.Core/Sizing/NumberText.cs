@@ -10,14 +10,14 @@ public static class NumberText
         if (string.IsNullOrWhiteSpace(text))
             return false;
 
-        var source = text.Trim().Replace(" ", "", StringComparison.Ordinal).Replace("\u00A0", "", StringComparison.Ordinal);
+        var source = text!.Trim().Replace(" ", "").Replace("\u00A0", "");
         var lastComma = source.LastIndexOf(',');
         var lastDot = source.LastIndexOf('.');
         if (lastComma >= 0 && lastDot >= 0)
         {
             source = lastComma > lastDot
-                ? source.Replace(".", "", StringComparison.Ordinal).Replace(',', '.')
-                : source.Replace(",", "", StringComparison.Ordinal);
+                ? source.Replace(".", "").Replace(',', '.')
+                : source.Replace(",", "");
         }
         else if (lastComma >= 0)
         {

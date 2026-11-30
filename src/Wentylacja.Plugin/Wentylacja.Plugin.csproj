@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
@@ -8,41 +8,61 @@
     <RootNamespace>Wentylacja</RootNamespace>
     <AssemblyName>Wentylacja</AssemblyName>
     <PlatformTarget>x64</PlatformTarget>
-    <Description>Wtyczka AutoCAD 2025/2026 do rysowania kanałów wentylacyjnych.</Description>
-    <!-- Pakiet 25.0.1 jest ostatnim wydaniem AutoCAD 2025 na net8.0.
-         25.0.2 i 25.1.1 zostały przebudowane pod net10.0 i nie pasują do AutoCAD 2025/2026.
-         AutoCAD 2026 ładuje binaria z 2025 (zgodność binarna, Series R25.0–R25.1). -->
+    <Prefer32Bit>false</Prefer32Bit>
+    <Description>Wtyczka AutoCAD 2024 (.NET Framework 4.8) oraz 2025/2026 (.NET 8) do rysowania kanałów wentylacyjnych.</Description>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(AcadRef)' == ''">
+  <!-- net48: PolySharp uzupełnia Index/Range. Referencje Framework są potrzebne przy kompilacji na Linuxie. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PolySharp" Version="1.15.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- AutoCAD 2024: NuGet AutoCAD.NET 24.3.0 (net47), host to .NET Framework 4.8.
+       AutoCAD 2025/2026: NuGet AutoCAD.NET 25.0.1 (net8.0). Nie podnosić do 25.0.2/25.1.1 (net10). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48' AND '$(AcadRef2024)' == ''">
+    <PackageReference Include="AutoCAD.NET" Version="[24.3.0]">
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' AND '$(AcadRef2025)' == '' AND '$(AcadRef)' == ''">
     <PackageReference Include="AutoCAD.NET" Version="[25.0.1]">
       <ExcludeAssets>runtime</ExcludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup Condition="'$(AcadRef)' != ''">
-    <Reference Include="AcCoreMgd">
-      <HintPath>$(AcadRef)/AcCoreMgd.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="AcDbMgd">
-      <HintPath>$(AcadRef)/AcDbMgd.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="AcMgd">
-      <HintPath>$(AcadRef)/AcMgd.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="AcWindows">
-      <HintPath>$(AcadRef)/AcWindows.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="AdWindows">
-      <HintPath>$(AcadRef)/AdWindows.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48' AND '$(AcadRef2024)' != ''">
+    <Reference Include="AcCoreMgd"><HintPath>$(AcadRef2024)/AcCoreMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcDbMgd"><HintPath>$(AcadRef2024)/AcDbMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcMgd"><HintPath>$(AcadRef2024)/AcMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcWindows"><HintPath>$(AcadRef2024)/AcWindows.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AdWindows"><HintPath>$(AcadRef2024)/AdWindows.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' AND '$(AcadRef2025)' != ''">
+    <Reference Include="AcCoreMgd"><HintPath>$(AcadRef2025)/AcCoreMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcDbMgd"><HintPath>$(AcadRef2025)/AcDbMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcMgd"><HintPath>$(AcadRef2025)/AcMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcWindows"><HintPath>$(AcadRef2025)/AcWindows.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AdWindows"><HintPath>$(AcadRef2025)/AdWindows.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' AND '$(AcadRef2025)' == '' AND '$(AcadRef)' != ''">
+    <Reference Include="AcCoreMgd"><HintPath>$(AcadRef)/AcCoreMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcDbMgd"><HintPath>$(AcadRef)/AcDbMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcMgd"><HintPath>$(AcadRef)/AcMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcWindows"><HintPath>$(AcadRef)/AcWindows.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AdWindows"><HintPath>$(AcadRef)/AdWindows.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 
   <ItemGroup>
@@ -51,21 +71,37 @@
 
   <ItemGroup>
     <None Include="PackageContents.xml" />
+    <None Include="Wentylacja.deps.json" />
   </ItemGroup>
 
-  <Target Name="PackageBundle" AfterTargets="Build">
+  <Target Name="StageBundle" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
     <PropertyGroup>
       <BundleRoot>$(MSBuildThisFileDirectory)../../artifacts/Wentylacja.bundle/</BundleRoot>
-      <BundleContents>$(BundleRoot)Contents/</BundleContents>
+      <_VersionFolder Condition="'$(TargetFramework)' == 'net48'">2024</_VersionFolder>
+      <_VersionFolder Condition="'$(TargetFramework)' == 'net8.0-windows'">2025</_VersionFolder>
+      <_OutDir>$(BundleRoot)Contents/$(_VersionFolder)/</_OutDir>
     </PropertyGroup>
-    <RemoveDir Directories="$(BundleRoot)" />
-    <MakeDir Directories="$(BundleContents)" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BundleContents)" />
-    <Copy SourceFiles="$(TargetDir)Wentylacja.Core.dll" DestinationFolder="$(BundleContents)" />
+    <RemoveDir Directories="$(_OutDir)" />
+    <MakeDir Directories="$(_OutDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(_OutDir)" />
+    <Copy SourceFiles="$(TargetDir)Wentylacja.Core.dll" DestinationFolder="$(_OutDir)" />
+    <Copy
+      SourceFiles="$(MSBuildThisFileDirectory)Wentylacja.deps.json"
+      DestinationFiles="$(_OutDir)Wentylacja.deps.json"
+      Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+  </Target>
+
+  <Target Name="ZipBundle" AfterTargets="Build" Condition="'$(TargetFramework)' == ''">
+    <PropertyGroup>
+      <BundleRoot>$(MSBuildThisFileDirectory)../../artifacts/Wentylacja.bundle/</BundleRoot>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(BundleRoot)Contents/2024/Wentylacja.dll')" Text="Brak DLL dla AutoCAD 2024 (Contents/2024)." />
+    <Error Condition="!Exists('$(BundleRoot)Contents/2024/Wentylacja.Core.dll')" Text="Brak Wentylacja.Core.dll dla AutoCAD 2024." />
+    <Error Condition="!Exists('$(BundleRoot)Contents/2025/Wentylacja.dll')" Text="Brak DLL dla AutoCAD 2025/2026 (Contents/2025)." />
+    <Error Condition="!Exists('$(BundleRoot)Contents/2025/Wentylacja.Core.dll')" Text="Brak Wentylacja.Core.dll dla AutoCAD 2025/2026." />
+    <Error Condition="!Exists('$(BundleRoot)Contents/2025/Wentylacja.deps.json')" Text="Brak Wentylacja.deps.json dla AutoCAD 2025/2026." />
+    <Delete Files="$(BundleRoot)Contents/Wentylacja.dll;$(BundleRoot)Contents/Wentylacja.Core.dll;$(BundleRoot)Contents/Wentylacja.deps.json" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory)PackageContents.xml" DestinationFolder="$(BundleRoot)" />
-    <Copy SourceFiles="$(MSBuildThisFileDirectory)Wentylacja.deps.json" DestinationFiles="$(TargetDir)Wentylacja.deps.json" />
-    <Copy SourceFiles="$(MSBuildThisFileDirectory)Wentylacja.deps.json" DestinationFiles="$(BundleContents)Wentylacja.deps.json" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)../../artifacts/" />
     <ZipDirectory
       SourceDirectory="$(BundleRoot)"
       DestinationFile="$(MSBuildThisFileDirectory)../../artifacts/Wentylacja.bundle.zip"
