@@ -20,7 +20,8 @@ public static class BoqAggregator
 {
     public static IReadOnlyList<BoqItem> Aggregate(IEnumerable<DuctRecord> records)
     {
-        ArgumentNullException.ThrowIfNull(records);
+        if (records == null)
+            throw new ArgumentNullException(nameof(records));
         var groups = new Dictionary<GroupKey, List<DuctRecord>>();
         foreach (var record in records)
         {

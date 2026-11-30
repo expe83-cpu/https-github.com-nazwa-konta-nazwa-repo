@@ -61,10 +61,10 @@ public static class DuctRecordCodec
 
         record = new DuctRecord
         {
-            ElementKind = ParseKind(map.GetValueOrDefault("K")),
-            Shape = ParseShape(map.GetValueOrDefault("S")),
-            SystemTag = string.IsNullOrWhiteSpace(map.GetValueOrDefault("SYS")) ? "S1" : map["SYS"]!,
-            SystemKind = ParseSystem(map.GetValueOrDefault("SK")),
+            ElementKind = ParseKind(Optional(map, "K")),
+            Shape = ParseShape(Optional(map, "S")),
+            SystemTag = string.IsNullOrWhiteSpace(Optional(map, "SYS")) ? "S1" : map["SYS"],
+            SystemKind = ParseSystem(Optional(map, "SK")),
             WidthMm = Parse(map, "W"),
             HeightMm = Parse(map, "H"),
             DiameterMm = Parse(map, "D"),
@@ -77,11 +77,14 @@ public static class DuctRecordCodec
                 ? airflow
                 : null,
             ElbowAngleDeg = (int)Math.Round(Parse(map, "ANG")),
-            Role = map.GetValueOrDefault("ROLE") ?? DuctRecord.QuantityRole,
-            DuctId = map.GetValueOrDefault("ID") ?? ""
+            Role = Optional(map, "ROLE") ?? DuctRecord.QuantityRole,
+            DuctId = Optional(map, "ID") ?? ""
         };
         return true;
     }
+
+    private static string? Optional(Dictionary<string, string> map, string key) =>
+        map.TryGetValue(key, out var value) ? value : null;
 
     private static double Parse(Dictionary<string, string> map, string key) =>
         map.TryGetValue(key, out var text) && NumberText.TryParseLoose(text, out var value) ? value : 0;

@@ -14,7 +14,8 @@ public static class DuctRunBuilder
             throw new ArgumentOutOfRangeException(nameof(halfWidth), "Połowa szerokości w rzucie musi być większa od zera.");
         if (double.IsNaN(elbowRadius) || double.IsInfinity(elbowRadius) || elbowRadius < 0)
             throw new ArgumentOutOfRangeException(nameof(elbowRadius), "Promień kolana nie może być ujemny.");
-        ArgumentNullException.ThrowIfNull(points);
+        if (points == null)
+            throw new ArgumentNullException(nameof(points));
 
         var cleaned = Clean(points);
         if (cleaned.Count < 2)
@@ -161,7 +162,7 @@ public static class DuctRunBuilder
         return result;
     }
 
-    private static double ClampDot(double dot) => Math.Clamp(dot, -1.0, 1.0);
+    private static double ClampDot(double dot) => BclCompat.Clamp(dot, -1.0, 1.0);
 
     private static List<Curve2> OffsetPath(IReadOnlyList<Curve2> centerline, double halfWidth, int side)
     {

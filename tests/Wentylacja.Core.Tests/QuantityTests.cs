@@ -3,6 +3,7 @@ using Wentylacja.Core.Boq;
 using Wentylacja.Core.Calc;
 using Wentylacja.Core.Labels;
 using Wentylacja.Core.Model;
+using Wentylacja.Core.Settings;
 using Wentylacja.Core.Sizing;
 using Wentylacja.Core.Systems;
 
@@ -294,6 +295,31 @@ public class QuantityTests
         Assert.Equal("EF1", SystemPresets.DefaultTag(SystemKind.Wyciag));
         Assert.Equal(10_000, DrawingUnits.UnitsToMillimeters(10, DrawingUnit.Meter), 9);
         Assert.Equal(0.4, DrawingUnits.MillimetersToUnits(400, DrawingUnit.Meter), 9);
+    }
+
+    [Fact]
+    public void Settings_json_roundtrips_without_system_text_json()
+    {
+        var settings = DuctSettings.CreateDefault();
+        settings.Shape = DuctShape.Round;
+        settings.SystemTag = "W\"1";
+        settings.SystemKind = SystemKind.Wywiew;
+        settings.AirflowM3h = 1440;
+        settings.ElbowTurnLeft = false;
+        settings.DrawingUnit = DrawingUnit.Meter;
+        settings.ReducerShape = ReducerShape.RectRound;
+
+        var json = SettingsJson.Serialize(settings);
+        Assert.Contains("\"SystemTag\": \"W\\\"1\"", json, StringComparison.Ordinal);
+        Assert.True(SettingsJson.TryDeserialize(json, out var loaded));
+        Assert.Equal(DuctShape.Round, loaded.Shape);
+        Assert.Equal("W\"1", loaded.SystemTag);
+        Assert.Equal(SystemKind.Wywiew, loaded.SystemKind);
+        Assert.Equal(1440, loaded.AirflowM3h);
+        Assert.False(loaded.ElbowTurnLeft);
+        Assert.Equal(DrawingUnit.Meter, loaded.DrawingUnit);
+        Assert.Equal(ReducerShape.RectRound, loaded.ReducerShape);
+        Assert.Equal(400, loaded.WidthMm, 6);
     }
 
     private static DuctRecord RectRun(double lengthMm, double? airflow) => new()
