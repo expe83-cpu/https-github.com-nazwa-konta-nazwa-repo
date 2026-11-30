@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Wentylacja.Core</RootNamespace>
+    <AssemblyName>Wentylacja.Core</AssemblyName>
+    <Description>Obliczenia i geometria kanałów wentylacyjnych, bez referencji do AutoCAD.</Description>
+  </PropertyGroup>
+</Project>
