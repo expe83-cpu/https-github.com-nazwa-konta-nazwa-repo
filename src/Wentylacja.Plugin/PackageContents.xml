@@ -33,6 +33,20 @@
         <Command Local="ZESTAWIENIE" Global="ZESTAWIENIE" />
         <Command Local="WENTCSV" Global="WENTCSV" />
         <Command Local="WENTWAR" Global="WENTWAR" />
+        <Command Local="WENTKATALOG" Global="WENTKATALOG" />
+        <Command Local="WSTAW" Global="WSTAW" />
+        <Command Local="SR" Global="SR" />
+        <Command Local="PR" Global="PR" />
+        <Command Local="OPISPRZESUN" Global="OPISPRZESUN" />
+        <Command Local="OPISZAMROZ" Global="OPISZAMROZ" />
+        <Command Local="OPISODMROZ" Global="OPISODMROZ" />
+        <Command Local="EDYCJA" Global="EDYCJA" />
+        <Command Local="EDYCJAGRUPA" Global="EDYCJAGRUPA" />
+        <Command Local="DOPASUJ" Global="DOPASUJ" />
+        <Command Local="ELEMENTWLASNY" Global="ELEMENTWLASNY" />
+        <Command Local="OBLICZ" Global="OBLICZ" />
+        <Command Local="SPRAWDZ" Global="SPRAWDZ" />
+        <Command Local="ZESTTAB" Global="ZESTTAB" />
       </Commands>
     </ComponentEntry>
     <ComponentEntry
@@ -56,6 +70,20 @@
         <Command Local="ZESTAWIENIE" Global="ZESTAWIENIE" />
         <Command Local="WENTCSV" Global="WENTCSV" />
         <Command Local="WENTWAR" Global="WENTWAR" />
+        <Command Local="WENTKATALOG" Global="WENTKATALOG" />
+        <Command Local="WSTAW" Global="WSTAW" />
+        <Command Local="SR" Global="SR" />
+        <Command Local="PR" Global="PR" />
+        <Command Local="OPISPRZESUN" Global="OPISPRZESUN" />
+        <Command Local="OPISZAMROZ" Global="OPISZAMROZ" />
+        <Command Local="OPISODMROZ" Global="OPISODMROZ" />
+        <Command Local="EDYCJA" Global="EDYCJA" />
+        <Command Local="EDYCJAGRUPA" Global="EDYCJAGRUPA" />
+        <Command Local="DOPASUJ" Global="DOPASUJ" />
+        <Command Local="ELEMENTWLASNY" Global="ELEMENTWLASNY" />
+        <Command Local="OBLICZ" Global="OBLICZ" />
+        <Command Local="SPRAWDZ" Global="SPRAWDZ" />
+        <Command Local="ZESTTAB" Global="ZESTTAB" />
       </Commands>
     </ComponentEntry>
   </Components>

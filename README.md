@@ -85,9 +85,35 @@ W linii poleceń powinno pojawić się: `Wentylacja 1.1: WENT — paleta...`.
 | `TROJNIK` | Trójnik: przewód główny i odgałęzienie |
 | `REDUKCJA` | Redukcja prostokąt–prostokąt, koło–koło albo przejście prostokąt–koło |
 | `ZASLEPKA` | Zaślepka na końcu kanału |
-| `ZESTAWIENIE` | Zestawienie w linii poleceń |
-| `WENTCSV` | Eksport zestawienia do CSV |
+| `ZESTAWIENIE` | Zestawienie klasyczne w linii poleceń |
+| `WENTCSV` | Eksport klasyczny do CSV |
 | `WENTWAR` | Założenie warstw bieżącego systemu |
+| `WENTKATALOG` | Katalog elementów — klik wstawia element |
+| `WSTAW` | Okno wymiaru i widoku, potem element na kursorze |
+| `SR` | Projektowanie po ścieżce, kanał okrągły |
+| `PR` | Projektowanie po ścieżce, kanał prostokątny |
+| `OPISPRZESUN` | Przesuwa opis i go zamraża |
+| `OPISZAMROZ` / `OPISODMROZ` | Zamraża albo odblokowuje opisy |
+| `EDYCJA` | Zmiana rozmiaru, numeru, widoku i liczenia |
+| `EDYCJAGRUPA` | To samo dla wielu elementów |
+| `DOPASUJ` | Dopasowuje sąsiedni kanał do kształtki |
+| `ELEMENTWLASNY` | Własna geometria jako element sieci |
+| `OBLICZ` | Rozpływ i straty ciśnienia, tabela wyników |
+| `SPRAWDZ` | Strata elementu i narastająco od wentylatora |
+| `ZESTTAB` | Tabela zestawienia w rysunku (klasyczne, KNR, producent, szczegółowe, z rysunkami) |
+
+Podczas ścieżki `SR`/`PR` słowo `Zmien` otwiera okno rozmiaru w trakcie wskazywania punktów (odpowiednik menu prawego przycisku).
+
+## Krótki przebieg pracy
+
+1. `WENT` — system, przepływ domyślny, promień kolan.
+2. `WENTKATALOG` — wybierz wentylator, kanał, kształtkę, kratkę, przepustnicę, tłumik, filtr albo nagrzewnicę. W oknie ustaw wymiar z szeregu, widok (rzut, bok, przekrój) i symbol montażowy. Element wisi na kursorze.
+3. Albo `SR` / `PR` — kolejne punkty. Program wstawia odcinki o właściwej długości i kolana o kącie załamania.
+4. `EDYCJA` zmienia istniejący element. Nieliczalny w zestawieniu rysuje się na szaro. `DOPASUJ` skraca lub wydłuża sąsiedni kanał i przejmuje przekrój kształtki.
+5. Na kratkach wpisz wymagany przepływ. `OBLICZ` idzie od wentylatora po połączeniach, liczy przepływy, prędkości, tarcie (Darcy–Weisbach, Colebrook; prostokąt przez średnicę równoważną) i straty miejscowe zeta, w tym stopień otwarcia przepustnicy. Wskazuje gałąź krytyczną i niedobory.
+6. `ZESTTAB` i słowo `Knr` wstawia tabelę: kanały wg pasm obwodu albo średnicy (m²), kształtki w sztukach. `Rysunki` dodaje małe szkice kształtek prostokątnych z wymiarami a i b.
+
+Baza elementów jest ogólna (szeregi PN-EN, producent „ogólny”). Nie zawiera bibliotek producentów.
 
 Podczas rysowania ciągu (`KANAL`, `KANALP`, `KANALO`) pierwszy punkt przyjmuje słowa bez polskich znaków:
 
@@ -229,6 +255,10 @@ Sam rysunek w AutoCAD (paleta, wstążka, `NETLOAD`) nie jest odpalany na serwer
 - Wstążka wymaga obszaru roboczego ze wstążką.
 - Wtyczka nie jest podpisana cyfrowo — przy `SECURELOAD` 1 lub 2 trzeba dodać zaufaną ścieżkę.
 - AutoCAD 2024 dostaje zestaw `net48` z katalogu `Contents\2024`. AutoCAD 2025 i 2026 dostają zestaw `net8.0` z `Contents\2025`. Pomylenie tych plików przy ręcznym `NETLOAD` kończy się błędem wczytania.
+- Sieć liczona jest jako drzewo od wentylatora. Oczko jest zgłaszane i pomijane. Elementy ze starych poleceń `KANAL` bez zapisanych przyłączy nie wchodzą do `OBLICZ`, dopóki nie narysuje się ich przez `WSTAW`, `SR` lub `PR`.
+- Zeta i spadek filtra/nagrzewnicy to wartości orientacyjne powietrza 20°C (ρ = 1,2 kg/m³, ν = 1,51·10⁻⁵ m²/s, chropowatość blachy 0,15 mm), nie wykres producenta.
+- Widok przekroju jest symbolem 2D. Dopasowanie kanału działa dla odcinka prostego z dwoma przyłączami.
+- Prawy przycisk w trakcie ścieżki w AutoCAD często kończy polecenie. Zmiana rozmiaru w trakcie jest pod słowem `Zmien`.
 
 ## Układ repozytorium
 

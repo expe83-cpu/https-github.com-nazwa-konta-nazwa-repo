@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
@@ -27,7 +28,8 @@ internal static class CadDrawingService
         double elevation,
         double halfWidthUnits,
         Vec2? labelPoint = null,
-        double labelRotation = 0)
+        double labelRotation = 0,
+        bool includeLabel = true)
     {
         using (document.LockDocument())
         using (var transaction = document.Database.TransactionManager.StartTransaction())
@@ -43,6 +45,7 @@ internal static class CadDrawingService
                 foreach (var curve in centerline)
                 {
                     var entity = ToEntity(curve, elevation);
+                    ApplyCountableColor(entity, quantity);
                     entity.Layer = layers.Axis;
                     Add(space, transaction, entity, ids);
                     var role = carrier == null ? DuctRecord.QuantityRole : "CENTER";
@@ -55,6 +58,7 @@ internal static class CadDrawingService
             foreach (var curve in walls)
             {
                 var entity = ToEntity(curve, elevation);
+                ApplyCountableColor(entity, quantity);
                 entity.Layer = layers.Duct;
                 Add(space, transaction, entity, ids);
                 if (carrier == null)
@@ -68,7 +72,9 @@ internal static class CadDrawingService
                 }
             }
 
-            var label = CreateLabel(settings, quantity, centerline, halfWidthUnits, elevation, layers.Text, labelPoint, labelRotation);
+            var label = includeLabel && !quantity.LabelFrozen
+                ? CreateLabel(settings, quantity, centerline, halfWidthUnits, elevation, layers.Text, labelPoint, labelRotation)
+                : null;
             if (label != null)
             {
                 Add(space, transaction, label, ids);
@@ -92,6 +98,12 @@ internal static class CadDrawingService
             editor.WriteMessage("\nUwaga: " + warning);
         editor.WriteMessage(
             $"\nNarysowano: {quantity.SystemTag} {SizeLabel.For(quantity)}, długość {NumberText.Fixed(SurfaceAreaCalculator.LengthM(quantity), 2)} m, powierzchnia {NumberText.Fixed(SurfaceAreaCalculator.AreaM2(quantity), 2)} m².");
+    }
+
+    private static void ApplyCountableColor(Entity entity, DuctRecord record)
+    {
+        if (!record.Countable)
+            entity.Color = Color.FromColorIndex(ColorMethod.ByAci, 8);
     }
 
     private static void Add(BlockTableRecord space, Transaction transaction, Entity entity, ObjectIdCollection ids)

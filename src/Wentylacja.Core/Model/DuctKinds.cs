@@ -13,7 +13,26 @@ public enum DuctElementKind
     Elbow,
     Tee,
     Reducer,
-    Cap
+    Cap,
+    Plenum,
+    Flexible,
+    Transition,
+    Grille,
+    Damper,
+    FireDamper,
+    Silencer,
+    Fan,
+    Filter,
+    Coil,
+    FlexConnector,
+    Custom
+}
+
+public enum ProjectionView
+{
+    Plan,
+    Side,
+    Section
 }
 
 public enum SystemKind

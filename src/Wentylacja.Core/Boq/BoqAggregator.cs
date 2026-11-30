@@ -25,7 +25,7 @@ public static class BoqAggregator
         var groups = new Dictionary<GroupKey, List<DuctRecord>>();
         foreach (var record in records)
         {
-            if (!record.IsQuantity)
+            if (!record.IsQuantity || !record.Countable)
                 continue;
             var key = GroupKey.From(record);
             if (!groups.TryGetValue(key, out var list))

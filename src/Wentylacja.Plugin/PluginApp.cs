@@ -9,6 +9,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
 [assembly: CommandClass(typeof(DuctCommands))]
 [assembly: CommandClass(typeof(FittingCommands))]
 [assembly: CommandClass(typeof(BoqCommands))]
+[assembly: CommandClass(typeof(WorkflowCommands))]
 
 namespace Wentylacja;
 
