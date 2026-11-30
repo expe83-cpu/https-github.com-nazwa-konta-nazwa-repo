@@ -41,6 +41,46 @@ public sealed record DuctRecord
 
     public string DuctId { get; init; } = "";
 
+    public string CatalogId { get; init; } = "";
+
+    public string ViewCode { get; init; } = "PLAN";
+
+    public string InstallationSymbol { get; init; } = "";
+
+    public string ElementNumber { get; init; } = "";
+
+    public bool Countable { get; init; } = true;
+
+    public double Zeta { get; init; }
+
+    public double OpeningPercent { get; init; } = 100;
+
+    public string DisplayName { get; init; } = "";
+
+    public string CatalogNumber { get; init; } = "";
+
+    public string Producer { get; init; } = "ogólny";
+
+    public string BoqText { get; init; } = "";
+
+    public double NominalFlowM3h { get; init; }
+
+    public double NominalDropPa { get; init; }
+
+    public bool LabelFrozen { get; init; }
+
+    public string Connectors { get; init; } = "";
+
+    public double InsertionX { get; init; }
+
+    public double InsertionY { get; init; }
+
+    public double RotationRad { get; init; }
+
+    public bool IsTerminal { get; init; }
+
+    public bool IsSource { get; init; }
+
     public bool IsQuantity => string.Equals(Role, QuantityRole, StringComparison.OrdinalIgnoreCase);
 
     public double? PositiveAirflow => AirflowM3h is > 0 ? AirflowM3h : null;

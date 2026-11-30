@@ -29,6 +29,19 @@ internal static class CommandSupport
         "\n  ZESTAWIENIE  zestawienie długości i powierzchni" +
         "\n  WENTCSV      eksport zestawienia do CSV (średnik, UTF-8)" +
         "\n  WENTWAR      utwórz warstwy bieżącego systemu" +
+        "\n  WENTKATALOG  katalog elementów (wstawianie)" +
+        "\n  WSTAW        wstaw element z katalogu, jig kursora" +
+        "\n  SR / PR      projektowanie po ścieżce, okrągła / prostokątna" +
+        "\n  OPISPRZESUN  przesuń opis" +
+        "\n  OPISZAMROZ   zamroź opisy" +
+        "\n  OPISODMROZ   odblokuj opisy" +
+        "\n  EDYCJA       zmień element" +
+        "\n  EDYCJAGRUPA  zmiana grupowa, w tym liczenie w zestawieniu" +
+        "\n  DOPASUJ      dopasuj kanał do kształtki" +
+        "\n  ELEMENTWLASNY  geometria użytkownika jako element" +
+        "\n  OBLICZ       straty ciśnienia sieci" +
+        "\n  SPRAWDZ      strata elementu i narastająco" +
+        "\n  ZESTTAB      tabela zestawienia w rysunku" +
         "\nSłowa w trakcie rysowania (bez polskich znaków): Szerokosc, System, Przeplyw, Promien, Os, Etykiety." +
         "\nJednostka rysunku (mm, cm, m) jest na palecie. Wymiary wpisuje się zawsze w milimetrach.\n";
 

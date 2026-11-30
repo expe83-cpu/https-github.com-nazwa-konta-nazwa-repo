@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -35,10 +36,15 @@ internal static class RecordStore
         if (entity.ExtensionDictionary == ObjectId.Null)
             entity.CreateExtensionDictionary();
         var dictionary = (DBDictionary)transaction.GetObject(entity.ExtensionDictionary, OpenMode.ForWrite);
-        var xrecord = new Xrecord
+        var data = new ResultBuffer(fields.Select(field => new TypedValue(field.Code, field.Text)).ToArray());
+        if (dictionary.Contains(DuctRecord.AppName))
         {
-            Data = new ResultBuffer(fields.Select(field => new TypedValue(field.Code, field.Text)).ToArray())
-        };
+            var existing = (Xrecord)transaction.GetObject(dictionary.GetAt(DuctRecord.AppName), OpenMode.ForWrite);
+            existing.Data = data;
+            return;
+        }
+
+        var xrecord = new Xrecord { Data = data };
         dictionary.SetAt(DuctRecord.AppName, xrecord);
         transaction.AddNewlyCreatedDBObject(xrecord, true);
     }
@@ -67,5 +73,42 @@ internal static class RecordStore
 
         transaction.Commit();
         return records;
+    }
+
+    public static bool TryRead(Entity entity, out DuctRecord record)
+    {
+        record = new DuctRecord();
+        using var data = entity.GetXDataForApplication(DuctRecord.AppName);
+        if (data == null)
+            return false;
+        var fields = data.AsArray().Select(value => new XField(value.TypeCode, value.Value?.ToString() ?? ""));
+        return DuctRecordCodec.TryDecode(fields, out record);
+    }
+
+    public static int EraseByDuctId(Database database, string ductId)
+    {
+        if (string.IsNullOrWhiteSpace(ductId))
+            return 0;
+        var removed = 0;
+        using var transaction = database.TransactionManager.StartTransaction();
+        var blocks = (BlockTable)transaction.GetObject(database.BlockTableId, OpenMode.ForRead);
+        foreach (ObjectId blockId in blocks)
+        {
+            if (transaction.GetObject(blockId, OpenMode.ForRead) is not BlockTableRecord block || !block.IsLayout)
+                continue;
+            foreach (ObjectId id in block)
+            {
+                if (transaction.GetObject(id, OpenMode.ForRead) is not Entity entity)
+                    continue;
+                if (!TryRead(entity, out var record) || !string.Equals(record.DuctId, ductId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                entity.UpgradeOpen();
+                entity.Erase();
+                removed++;
+            }
+        }
+
+        transaction.Commit();
+        return removed;
     }
 }

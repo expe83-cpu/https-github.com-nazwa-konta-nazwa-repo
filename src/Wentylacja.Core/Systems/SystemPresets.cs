@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Wentylacja.Core.Model;
 
@@ -47,18 +46,19 @@ public static class LayerNames
         if (string.IsNullOrWhiteSpace(tag))
             return "S1";
 
-        var builder = new StringBuilder(tag.Length);
-        foreach (var character in tag.Trim())
+        var value = tag!;
+        var builder = new StringBuilder(value.Length);
+        foreach (var character in value.Trim())
         {
             if (char.IsLetterOrDigit(character) || character is '_' or '-')
-                builder.Append(char.ToUpper(character, CultureInfo.InvariantCulture));
+                builder.Append(char.ToUpperInvariant(character));
             else
                 builder.Append('_');
         }
 
         var sanitized = builder.ToString().Trim('_');
-        while (sanitized.Contains("__", StringComparison.Ordinal))
-            sanitized = sanitized.Replace("__", "_", StringComparison.Ordinal);
+        while (sanitized.IndexOf("__", StringComparison.Ordinal) >= 0)
+            sanitized = sanitized.Replace("__", "_");
         if (sanitized.Length == 0)
             return "S1";
         return sanitized.Length <= 64 ? sanitized : sanitized[..64];

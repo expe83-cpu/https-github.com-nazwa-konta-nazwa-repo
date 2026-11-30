@@ -64,7 +64,7 @@ public static class CsvExporter
         if (text.Length > 0 && text[0] is '=' or '+' or '-' or '@')
             text = "'" + text;
         if (text.Contains(';') || text.Contains('"') || text.Contains('\n') || text.Contains('\r'))
-            return "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+            return "\"" + text.Replace("\"", "\"\"") + "\"";
         return text;
     }
 }

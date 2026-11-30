@@ -36,8 +36,34 @@ public static class DuctRecordCodec
             XField.TextField("Q=" + (record.PositiveAirflow is double flow ? NumberText.RoundTrip(flow) : "")),
             XField.TextField("ANG=" + record.ElbowAngleDeg.ToString(CultureInfo.InvariantCulture)),
             XField.TextField("ROLE=" + (string.IsNullOrWhiteSpace(record.Role) ? DuctRecord.QuantityRole : record.Role)),
-            XField.TextField("ID=" + record.DuctId)
+            XField.TextField("ID=" + record.DuctId),
+            XField.TextField("CAT=" + Clip(record.CatalogId, 40)),
+            XField.TextField("VIEW=" + Clip(record.ViewCode, 12)),
+            XField.TextField("SYM=" + Clip(record.InstallationSymbol, 40)),
+            XField.TextField("NUM=" + Clip(record.ElementNumber, 40)),
+            XField.TextField("COUNT=" + (record.Countable ? "1" : "0")),
+            XField.TextField("ZETA=" + NumberText.RoundTrip(record.Zeta)),
+            XField.TextField("OPEN=" + NumberText.RoundTrip(record.OpeningPercent)),
+            XField.TextField("NAME=" + Clip(record.DisplayName, 80)),
+            XField.TextField("CNO=" + Clip(record.CatalogNumber, 40)),
+            XField.TextField("PROD=" + Clip(record.Producer, 40)),
+            XField.TextField("BOQ=" + Clip(record.BoqText, 80)),
+            XField.TextField("QNOM=" + NumberText.RoundTrip(record.NominalFlowM3h)),
+            XField.TextField("DPNOM=" + NumberText.RoundTrip(record.NominalDropPa)),
+            XField.TextField("FROZEN=" + (record.LabelFrozen ? "1" : "0")),
+            XField.TextField("CONN=" + Clip(record.Connectors, 220)),
+            XField.TextField("IX=" + NumberText.RoundTrip(record.InsertionX)),
+            XField.TextField("IY=" + NumberText.RoundTrip(record.InsertionY)),
+            XField.TextField("ROT=" + NumberText.RoundTrip(record.RotationRad)),
+            XField.TextField("TERM=" + (record.IsTerminal ? "1" : "0")),
+            XField.TextField("SRC=" + (record.IsSource ? "1" : "0"))
         ];
+    }
+
+    private static string Clip(string? value, int max)
+    {
+        var text = value ?? "";
+        return text.Length <= max ? text : text.Substring(0, max);
     }
 
     public static bool TryDecode(IEnumerable<XField> fields, out DuctRecord record)
@@ -61,10 +87,10 @@ public static class DuctRecordCodec
 
         record = new DuctRecord
         {
-            ElementKind = ParseKind(map.GetValueOrDefault("K")),
-            Shape = ParseShape(map.GetValueOrDefault("S")),
-            SystemTag = string.IsNullOrWhiteSpace(map.GetValueOrDefault("SYS")) ? "S1" : map["SYS"]!,
-            SystemKind = ParseSystem(map.GetValueOrDefault("SK")),
+            ElementKind = ParseKind(Optional(map, "K")),
+            Shape = ParseShape(Optional(map, "S")),
+            SystemTag = string.IsNullOrWhiteSpace(Optional(map, "SYS")) ? "S1" : map["SYS"],
+            SystemKind = ParseSystem(Optional(map, "SK")),
             WidthMm = Parse(map, "W"),
             HeightMm = Parse(map, "H"),
             DiameterMm = Parse(map, "D"),
@@ -77,11 +103,34 @@ public static class DuctRecordCodec
                 ? airflow
                 : null,
             ElbowAngleDeg = (int)Math.Round(Parse(map, "ANG")),
-            Role = map.GetValueOrDefault("ROLE") ?? DuctRecord.QuantityRole,
-            DuctId = map.GetValueOrDefault("ID") ?? ""
+            Role = Optional(map, "ROLE") ?? DuctRecord.QuantityRole,
+            DuctId = Optional(map, "ID") ?? "",
+            CatalogId = Optional(map, "CAT") ?? "",
+            ViewCode = string.IsNullOrWhiteSpace(Optional(map, "VIEW")) ? "PLAN" : Optional(map, "VIEW")!,
+            InstallationSymbol = Optional(map, "SYM") ?? "",
+            ElementNumber = Optional(map, "NUM") ?? "",
+            Countable = Optional(map, "COUNT") != "0",
+            Zeta = Parse(map, "ZETA"),
+            OpeningPercent = map.ContainsKey("OPEN") ? Parse(map, "OPEN") : 100,
+            DisplayName = Optional(map, "NAME") ?? "",
+            CatalogNumber = Optional(map, "CNO") ?? "",
+            Producer = string.IsNullOrWhiteSpace(Optional(map, "PROD")) ? "ogólny" : Optional(map, "PROD")!,
+            BoqText = Optional(map, "BOQ") ?? "",
+            NominalFlowM3h = Parse(map, "QNOM"),
+            NominalDropPa = Parse(map, "DPNOM"),
+            LabelFrozen = Optional(map, "FROZEN") == "1",
+            Connectors = Optional(map, "CONN") ?? "",
+            InsertionX = Parse(map, "IX"),
+            InsertionY = Parse(map, "IY"),
+            RotationRad = Parse(map, "ROT"),
+            IsTerminal = Optional(map, "TERM") == "1",
+            IsSource = Optional(map, "SRC") == "1"
         };
         return true;
     }
+
+    private static string? Optional(Dictionary<string, string> map, string key) =>
+        map.TryGetValue(key, out var value) ? value : null;
 
     private static double Parse(Dictionary<string, string> map, string key) =>
         map.TryGetValue(key, out var text) && NumberText.TryParseLoose(text, out var value) ? value : 0;
@@ -92,6 +141,18 @@ public static class DuctRecordCodec
         DuctElementKind.Tee => "TEE",
         DuctElementKind.Reducer => "REDUCER",
         DuctElementKind.Cap => "CAP",
+        DuctElementKind.Plenum => "PLENUM",
+        DuctElementKind.Flexible => "FLEX",
+        DuctElementKind.Transition => "TRANSITION",
+        DuctElementKind.Grille => "GRILLE",
+        DuctElementKind.Damper => "DAMPER",
+        DuctElementKind.FireDamper => "FIREDAMPER",
+        DuctElementKind.Silencer => "SILENCER",
+        DuctElementKind.Fan => "FAN",
+        DuctElementKind.Filter => "FILTER",
+        DuctElementKind.Coil => "COIL",
+        DuctElementKind.FlexConnector => "FLEXCONN",
+        DuctElementKind.Custom => "CUSTOM",
         _ => "RUN"
     };
 
@@ -116,6 +177,18 @@ public static class DuctRecordCodec
         DuctElementKind.Tee => "Trójnik",
         DuctElementKind.Reducer => "Redukcja",
         DuctElementKind.Cap => "Zaślepka",
+        DuctElementKind.Plenum => "Skrzynka rozprężna",
+        DuctElementKind.Flexible => "Kanał elastyczny",
+        DuctElementKind.Transition => "Przejście",
+        DuctElementKind.Grille => "Kratka / nawiewnik",
+        DuctElementKind.Damper => "Przepustnica",
+        DuctElementKind.FireDamper => "Przepustnica ppoż.",
+        DuctElementKind.Silencer => "Tłumik",
+        DuctElementKind.Fan => "Wentylator",
+        DuctElementKind.Filter => "Filtr",
+        DuctElementKind.Coil => "Nagrzewnica / chłodnica",
+        DuctElementKind.FlexConnector => "Łącznik elastyczny",
+        DuctElementKind.Custom => "Element własny",
         _ => "Kanał"
     };
 
@@ -132,6 +205,18 @@ public static class DuctRecordCodec
         "TEE" => DuctElementKind.Tee,
         "REDUCER" => DuctElementKind.Reducer,
         "CAP" => DuctElementKind.Cap,
+        "PLENUM" => DuctElementKind.Plenum,
+        "FLEX" => DuctElementKind.Flexible,
+        "TRANSITION" => DuctElementKind.Transition,
+        "GRILLE" => DuctElementKind.Grille,
+        "DAMPER" => DuctElementKind.Damper,
+        "FIREDAMPER" => DuctElementKind.FireDamper,
+        "SILENCER" => DuctElementKind.Silencer,
+        "FAN" => DuctElementKind.Fan,
+        "FILTER" => DuctElementKind.Filter,
+        "COIL" => DuctElementKind.Coil,
+        "FLEXCONN" => DuctElementKind.FlexConnector,
+        "CUSTOM" => DuctElementKind.Custom,
         _ => DuctElementKind.Run
     };
 

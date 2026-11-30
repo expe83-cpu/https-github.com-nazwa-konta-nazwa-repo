@@ -9,6 +9,7 @@ using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
 [assembly: CommandClass(typeof(DuctCommands))]
 [assembly: CommandClass(typeof(FittingCommands))]
 [assembly: CommandClass(typeof(BoqCommands))]
+[assembly: CommandClass(typeof(WorkflowCommands))]
 
 namespace Wentylacja;
 
@@ -20,7 +21,7 @@ public sealed class WentylacjaApp : IExtensionApplication
     {
         SettingsStore.Load();
         var editor = AcadApp.DocumentManager.MdiActiveDocument?.Editor;
-        editor?.WriteMessage("\nWentylacja 1.0: WENT — paleta, KANALP / KANALO — ciąg kanału, WENTPOMOC — polecenia.\n");
+        editor?.WriteMessage("\nWentylacja 1.1: WENT — paleta, KANALP / KANALO — ciąg kanału, WENTPOMOC — polecenia.\n");
         AcadApp.Idle += OnIdle;
     }
 

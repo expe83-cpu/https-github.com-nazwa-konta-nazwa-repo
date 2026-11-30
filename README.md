@@ -1,6 +1,6 @@
 # Wentylacja — kanały HVAC w AutoCAD
 
-Wtyczka do **AutoCAD 2025 i 2026** (Windows, .NET 8) dla kosztorysanta instalacji wentylacyjnych. Rysuje kanały i kształtki w 2D, opisuje je wymiarem, przepływem i prędkością, a potem zbiera zestawienie długości i powierzchni blachy do przedmiaru (KNR).
+Wtyczka do **AutoCAD 2024, 2025 i 2026** dla kosztorysanta instalacji wentylacyjnych. Rysuje kanały i kształtki w 2D, opisuje je wymiarem, przepływem i prędkością, a potem zbiera zestawienie długości i powierzchni blachy do przedmiaru (KNR).
 
 Wymiary podaje się w milimetrach (`400x200`, `Ø250`). Długość w zestawieniu jest w metrach, powierzchnia w metrach kwadratowych.
 
@@ -8,7 +8,7 @@ Wymiary podaje się w milimetrach (`400x200`, `Ø250`). Długość w zestawieniu
 
 1. Rozpakuj `Wentylacja.bundle.zip` tak, aby powstał katalog  
    `%APPDATA%\Autodesk\ApplicationPlugins\Wentylacja.bundle`.
-2. Uruchom ponownie AutoCAD 2025 lub 2026.
+2. Uruchom ponownie AutoCAD. Jedna paczka ładuje się w 2024 (R24.3), 2025 i 2026.
 3. Wpisz `WENT` — otworzy się paleta. Ustaw system (np. nawiew `N1`), wymiar i przepływ.
 4. Wpisz `KANALP`, klikaj kolejne punkty osi i zakończ Enterem.
 
@@ -17,10 +17,10 @@ Jeśli AutoCAD nie ładuje wtyczki, dopisz katalog paczki do zaufanych ścieżek
 ## Wymagania
 
 - Windows 64-bit
-- AutoCAD 2025 (R25.0) lub AutoCAD 2026 (R25.1), pełny AutoCAD albo pionowa nakładka na tym samym jądrze (`AutoCAD*`)
-- .NET 8 jest wbudowany w te wersje AutoCAD — osobny runtime nie jest potrzebny do uruchomienia
+- AutoCAD 2024 (R24.0–R24.3, .NET Framework 4.8), AutoCAD 2025 (R25.0) albo AutoCAD 2026 (R25.1, .NET 8). Działa też na pionowych nakładkach tego samego jądra (`AutoCAD*`)
+- Osobny runtime nie jest potrzebny: 2024 ma .NET Framework 4.8, 2025 i 2026 mają .NET 8
 
-Nie działa w AutoCAD LT, w AutoCAD 2024 i starszych (.NET Framework) ani w AutoCAD 2027 (.NET 10).
+Nie działa w AutoCAD LT, w AutoCAD 2023 i starszych ani w AutoCAD 2027 (.NET 10).
 
 ## Instalacja
 
@@ -32,21 +32,26 @@ Po rozpakowaniu układ musi być dokładnie taki:
 %APPDATA%\Autodesk\ApplicationPlugins\Wentylacja.bundle\
   PackageContents.xml
   Contents\
-    Wentylacja.dll
-    Wentylacja.Core.dll
-    Wentylacja.deps.json
+    2024\
+      Wentylacja.dll          (.NET Framework 4.8, serie R24.0–R24.3)
+      Wentylacja.Core.dll
+    2025\
+      Wentylacja.dll          (.NET 8, serie R25.0–R25.1, czyli 2025 i 2026)
+      Wentylacja.Core.dll
+      Wentylacja.deps.json
 ```
 
-`%APPDATA%` to zwykle `C:\Users\<konto>\AppData\Roaming`. AutoCAD przy starcie sam wczytuje paczkę (`LoadOnAutoCADStartup`).
+`%APPDATA%` to zwykle `C:\Users\<konto>\AppData\Roaming`. AutoCAD przy starcie sam wybiera wpis z `PackageContents.xml` pasujący do swojej serii (`LoadOnAutoCADStartup`).
 
-Zakres wersji w `PackageContents.xml` to `R25.0`–`R25.1`, czyli 2025 i 2026.
+Jeśli wcześniej leżała tu paczka tylko dla 2025 (pliki bezpośrednio w `Contents\`, `SeriesMin="R25.0"`), zastąp cały katalog `Wentylacja.bundle`. Stary `PackageContents.xml` nie załaduje się w AutoCAD 2024 i polecenie `WENT` zostanie nierozpoznane.
 
 ### NETLOAD
 
-1. Wejdź do `Contents` (albo do katalogu wynikowego kompilacji `src\Wentylacja.Plugin\bin\Release\net8.0-windows`).
-2. W AutoCAD: `NETLOAD` i wskaż `Wentylacja.dll`.
+AutoCAD 2024: wskaż `Contents\2024\Wentylacja.dll`. Obok musi leżeć `Wentylacja.Core.dll`.
 
-Obok DLL muszą leżeć `Wentylacja.Core.dll` i `Wentylacja.deps.json`. Sam plik `Wentylacja.dll` się nie załaduje.
+AutoCAD 2025 i 2026: wskaż `Contents\2025\Wentylacja.dll`. Obok muszą leżeć `Wentylacja.Core.dll` i `Wentylacja.deps.json`.
+
+Katalogi wynikowe kompilacji to `src\Wentylacja.Plugin\bin\Release\net48` oraz `net8.0-windows`.
 
 ### Zaufane ścieżki
 
@@ -65,7 +70,7 @@ SECURELOAD
 
 `0` wyłącza sprawdzanie zaufania dla wszystkich wtyczek. Bezpieczniej dodać sam katalog `Wentylacja.bundle` (i `Contents`) do `TRUSTEDPATHS`. Po zmianie uruchom AutoCAD ponownie.
 
-W linii poleceń powinno pojawić się: `Wentylacja 1.0: WENT — paleta...`.
+W linii poleceń powinno pojawić się: `Wentylacja 1.1: WENT — paleta...`.
 
 ## Polecenia
 
@@ -80,9 +85,35 @@ W linii poleceń powinno pojawić się: `Wentylacja 1.0: WENT — paleta...`.
 | `TROJNIK` | Trójnik: przewód główny i odgałęzienie |
 | `REDUKCJA` | Redukcja prostokąt–prostokąt, koło–koło albo przejście prostokąt–koło |
 | `ZASLEPKA` | Zaślepka na końcu kanału |
-| `ZESTAWIENIE` | Zestawienie w linii poleceń |
-| `WENTCSV` | Eksport zestawienia do CSV |
+| `ZESTAWIENIE` | Zestawienie klasyczne w linii poleceń |
+| `WENTCSV` | Eksport klasyczny do CSV |
 | `WENTWAR` | Założenie warstw bieżącego systemu |
+| `WENTKATALOG` | Katalog elementów — klik wstawia element |
+| `WSTAW` | Okno wymiaru i widoku, potem element na kursorze |
+| `SR` | Projektowanie po ścieżce, kanał okrągły |
+| `PR` | Projektowanie po ścieżce, kanał prostokątny |
+| `OPISPRZESUN` | Przesuwa opis i go zamraża |
+| `OPISZAMROZ` / `OPISODMROZ` | Zamraża albo odblokowuje opisy |
+| `EDYCJA` | Zmiana rozmiaru, numeru, widoku i liczenia |
+| `EDYCJAGRUPA` | To samo dla wielu elementów |
+| `DOPASUJ` | Dopasowuje sąsiedni kanał do kształtki |
+| `ELEMENTWLASNY` | Własna geometria jako element sieci |
+| `OBLICZ` | Rozpływ i straty ciśnienia, tabela wyników |
+| `SPRAWDZ` | Strata elementu i narastająco od wentylatora |
+| `ZESTTAB` | Tabela zestawienia w rysunku (klasyczne, KNR, producent, szczegółowe, z rysunkami) |
+
+Podczas ścieżki `SR`/`PR` słowo `Zmien` otwiera okno rozmiaru w trakcie wskazywania punktów (odpowiednik menu prawego przycisku).
+
+## Krótki przebieg pracy
+
+1. `WENT` — system, przepływ domyślny, promień kolan.
+2. `WENTKATALOG` — wybierz wentylator, kanał, kształtkę, kratkę, przepustnicę, tłumik, filtr albo nagrzewnicę. W oknie ustaw wymiar z szeregu, widok (rzut, bok, przekrój) i symbol montażowy. Element wisi na kursorze.
+3. Albo `SR` / `PR` — kolejne punkty. Program wstawia odcinki o właściwej długości i kolana o kącie załamania.
+4. `EDYCJA` zmienia istniejący element. Nieliczalny w zestawieniu rysuje się na szaro. `DOPASUJ` skraca lub wydłuża sąsiedni kanał i przejmuje przekrój kształtki.
+5. Na kratkach wpisz wymagany przepływ. `OBLICZ` idzie od wentylatora po połączeniach, liczy przepływy, prędkości, tarcie (Darcy–Weisbach, Colebrook; prostokąt przez średnicę równoważną) i straty miejscowe zeta, w tym stopień otwarcia przepustnicy. Wskazuje gałąź krytyczną i niedobory.
+6. `ZESTTAB` i słowo `Knr` wstawia tabelę: kanały wg pasm obwodu albo średnicy (m²), kształtki w sztukach. `Rysunki` dodaje małe szkice kształtek prostokątnych z wymiarami a i b.
+
+Baza elementów jest ogólna (szeregi PN-EN, producent „ogólny”). Nie zawiera bibliotek producentów.
 
 Podczas rysowania ciągu (`KANAL`, `KANALP`, `KANALO`) pierwszy punkt przyjmuje słowa bez polskich znaków:
 
@@ -178,29 +209,31 @@ dotnet test Wentylacja.sln -c Release --no-build
 
 Wynik:
 
-- `artifacts\Wentylacja.dll`
 - `artifacts\Wentylacja.bundle\`
 - `artifacts\Wentylacja.bundle.zip`
 
+Biblioteka `Wentylacja.Core` jest budowana jako `netstandard2.0` (dla AutoCAD 2024) i `net8.0` (dla testów oraz AutoCAD 2025/2026). Wtyczka jest budowana dwa razy: `net48` i `net8.0-windows`.
+
 Referencje `AcCoreMgd`, `AcDbMgd` i `AcMgd` pochodzą z pakietów NuGet Autodesk:
 
-- `AutoCAD.NET` **25.0.1** (AutoCAD 2025, `net8.0`) — zawiera też `AcMgd`, `AcWindows` (paleta) i `AdWindows` (wstążka)
-- `AutoCAD.NET.Core` 25.0.0 — `AcCoreMgd`
-- `AutoCAD.NET.Model` 25.0.0 — `AcDbMgd`
+| AutoCAD | Framework | Pakiet | Katalog w paczce |
+| --- | --- | --- | --- |
+| 2024 (R24.3) | .NET Framework 4.8 | `AutoCAD.NET` **24.3.0** (zestawy `net47`, zgodne z 4.8) | `Contents\2024` |
+| 2025 i 2026 | .NET 8 | `AutoCAD.NET` **25.0.1** | `Contents\2025` |
 
-Wersja jest zablokowana na `25.0.1`. Nie podnoś jej do `25.0.2` ani `25.1.1`: te paczki zostały przebudowane pod **.NET 10** i nie pasują do AutoCAD 2025/2026. AutoCAD 2026 jest wydaniem binarnie zgodnym z 2025, dlatego jedna biblioteka `net8.0` obejmuje obie wersje.
+Pakiet 24.3.0 wciąga `AutoCAD.NET.Core` i `AutoCAD.NET.Model` 24.3.0 (`AcCoreMgd`, `AcDbMgd`) oraz `AcMgd`, `AcWindows` (paleta) i `AdWindows` (wstążka). Wersja 2025/2026 jest zablokowana na `25.0.1`. Nie podnoś jej do `25.0.2` ani `25.1.1`: te paczki zostały przebudowane pod **.NET 10**. AutoCAD 2026 jest wydaniem binarnie zgodnym z 2025, dlatego jedna biblioteka `net8.0` obejmuje obie.
 
-Zamiast NuGet można wskazać katalog z DLL z instalacji AutoCAD albo ObjectARX:
+Zamiast NuGet można wskazać katalog instalacji:
 
 ```text
-dotnet build src\Wentylacja.Plugin\Wentylacja.Plugin.csproj -c Release -p:AcadRef="C:\Program Files\Autodesk\AutoCAD 2025"
+dotnet build src\Wentylacja.Plugin\Wentylacja.Plugin.csproj -c Release -p:AcadRef2024="C:\Program Files\Autodesk\AutoCAD 2024" -p:AcadRef2025="C:\Program Files\Autodesk\AutoCAD 2025"
 ```
 
-W katalogu muszą być `AcCoreMgd.dll`, `AcDbMgd.dll`, `AcMgd.dll`, `AcWindows.dll` i `AdWindows.dll`. Nie są kopiowane do wyniku — w AutoCAD ładują się z instalacji programu.
+`AcadRef` bez numeru nadal oznacza katalog AutoCAD 2025/2026. W katalogu muszą być `AcCoreMgd.dll`, `AcDbMgd.dll`, `AcMgd.dll`, `AcWindows.dll` i `AdWindows.dll`. Nie są kopiowane do wyniku.
 
-DLL referencyjne AutoCAD nie trafiają do paczki. `Wentylacja.deps.json` w paczce wymienia tylko `Wentylacja.Core`, żeby loader .NET 8 nie szukał pakietów NuGet Autodesk na komputerze użytkownika.
+DLL referencyjne AutoCAD nie trafiają do paczki. `Wentylacja.deps.json` jest tylko w `Contents\2025` i wymienia wyłącznie `Wentylacja.Core`, żeby loader .NET 8 nie szukał pakietów NuGet na komputerze użytkownika. Wariant 2024 to dwa pliki DLL, bez `deps.json`.
 
-GitHub Actions (`.github/workflows/build.yml`) na `windows-latest` buduje rozwiązanie, odpala testy i wystawia artefakty: ZIP paczki oraz DLL. Wypchnięcie tagu `v*` (np. `v1.0.0`) tworzy dodatkowo wydanie GitHub z tymi plikami.
+GitHub Actions (`.github/workflows/build.yml`) na `windows-latest` buduje oba warianty, odpala testy i wystawia ZIP paczki. Wypchnięcie tagu `v*` tworzy wydanie GitHub.
 
 ## Testy
 
@@ -221,6 +254,11 @@ Sam rysunek w AutoCAD (paleta, wstążka, `NETLOAD`) nie jest odpalany na serwer
 - Typ linii `CENTER` jest używany tylko wtedy, gdy AutoCAD znajdzie plik wzorów. W przeciwnym razie oś jest ciągła.
 - Wstążka wymaga obszaru roboczego ze wstążką.
 - Wtyczka nie jest podpisana cyfrowo — przy `SECURELOAD` 1 lub 2 trzeba dodać zaufaną ścieżkę.
+- AutoCAD 2024 dostaje zestaw `net48` z katalogu `Contents\2024`. AutoCAD 2025 i 2026 dostają zestaw `net8.0` z `Contents\2025`. Pomylenie tych plików przy ręcznym `NETLOAD` kończy się błędem wczytania.
+- Sieć liczona jest jako drzewo od wentylatora. Oczko jest zgłaszane i pomijane. Elementy ze starych poleceń `KANAL` bez zapisanych przyłączy nie wchodzą do `OBLICZ`, dopóki nie narysuje się ich przez `WSTAW`, `SR` lub `PR`.
+- Zeta i spadek filtra/nagrzewnicy to wartości orientacyjne powietrza 20°C (ρ = 1,2 kg/m³, ν = 1,51·10⁻⁵ m²/s, chropowatość blachy 0,15 mm), nie wykres producenta.
+- Widok przekroju jest symbolem 2D. Dopasowanie kanału działa dla odcinka prostego z dwoma przyłączami.
+- Prawy przycisk w trakcie ścieżki w AutoCAD często kończy polecenie. Zmiana rozmiaru w trakcie jest pod słowem `Zmien`.
 
 ## Układ repozytorium
 

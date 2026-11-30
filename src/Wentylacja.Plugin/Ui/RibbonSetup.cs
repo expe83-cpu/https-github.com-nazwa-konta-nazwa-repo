@@ -41,8 +41,16 @@ internal static class RibbonSetup
             "WENT_ZEST",
             "Zestawienie",
             Button("Zestawienie", "ZESTAWIENIE"),
-            Button("Eksport CSV", "WENTCSV"),
-            Button("Warstwy", "WENTWAR")));
+            Button("Tabela", "ZESTTAB"),
+            Button("Eksport CSV", "WENTCSV")));
+        tab.Panels.Add(Panel(
+            "WENT_PROJEKT",
+            "Projekt",
+            Button("Katalog", "WENTKATALOG"),
+            Button("Ścieżka okrągła", "SR"),
+            Button("Ścieżka prostokątna", "PR"),
+            Button("Edycja", "EDYCJA"),
+            Button("Oblicz", "OBLICZ")));
         return true;
     }
 

@@ -106,7 +106,7 @@ public static class FittingBuilder
         }
 
         var rawT = (branchEnd - mainStart).Dot(direction);
-        var station = Math.Clamp(rawT, margin, Math.Max(margin, mainLength - margin));
+        var station = BclCompat.Clamp(rawT, margin, Math.Max(margin, mainLength - margin));
         var foot = mainStart + direction * station;
         var sideCross = direction.Cross(branchEnd - foot);
         var side = sideCross >= 0 ? 1.0 : -1.0;
