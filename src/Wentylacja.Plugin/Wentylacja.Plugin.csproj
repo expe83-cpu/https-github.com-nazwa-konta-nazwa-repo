@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Wentylacja</RootNamespace>
+    <AssemblyName>Wentylacja</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+    <Description>Wtyczka AutoCAD 2025/2026 do rysowania kanałów wentylacyjnych.</Description>
+    <!-- Pakiet 25.0.1 jest ostatnim wydaniem AutoCAD 2025 na net8.0.
+         25.0.2 i 25.1.1 zostały przebudowane pod net10.0 i nie pasują do AutoCAD 2025/2026.
+         AutoCAD 2026 ładuje binaria z 2025 (zgodność binarna, Series R25.0–R25.1). -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(AcadRef)' == ''">
+    <PackageReference Include="AutoCAD.NET" Version="[25.0.1]">
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(AcadRef)' != ''">
+    <Reference Include="AcCoreMgd">
+      <HintPath>$(AcadRef)/AcCoreMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcDbMgd">
+      <HintPath>$(AcadRef)/AcDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcMgd">
+      <HintPath>$(AcadRef)/AcMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcWindows">
+      <HintPath>$(AcadRef)/AcWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AdWindows">
+      <HintPath>$(AcadRef)/AdWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Wentylacja.Core\Wentylacja.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="PackageContents.xml" />
+  </ItemGroup>
+
+  <Target Name="PackageBundle" AfterTargets="Build">
+    <PropertyGroup>
+      <BundleRoot>$(MSBuildThisFileDirectory)../../artifacts/Wentylacja.bundle/</BundleRoot>
+      <BundleContents>$(BundleRoot)Contents/</BundleContents>
+    </PropertyGroup>
+    <RemoveDir Directories="$(BundleRoot)" />
+    <MakeDir Directories="$(BundleContents)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BundleContents)" />
+    <Copy SourceFiles="$(TargetDir)Wentylacja.Core.dll" DestinationFolder="$(BundleContents)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)PackageContents.xml" DestinationFolder="$(BundleRoot)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)Wentylacja.deps.json" DestinationFiles="$(TargetDir)Wentylacja.deps.json" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)Wentylacja.deps.json" DestinationFiles="$(BundleContents)Wentylacja.deps.json" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)../../artifacts/" />
+    <ZipDirectory
+      SourceDirectory="$(BundleRoot)"
+      DestinationFile="$(MSBuildThisFileDirectory)../../artifacts/Wentylacja.bundle.zip"
+      Overwrite="true" />
+  </Target>
+</Project>

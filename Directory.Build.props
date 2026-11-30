@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Company>Wentylacja</Company>
+    <Product>Wentylacja — kanały HVAC</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

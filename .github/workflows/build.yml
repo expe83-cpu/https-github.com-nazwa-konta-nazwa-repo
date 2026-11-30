@@ -1,0 +1,58 @@
+name: Budowanie
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Kompilacja (DLL i paczka .bundle)
+        run: dotnet build Wentylacja.sln -c Release --nologo
+
+      - name: Testy
+        run: dotnet test Wentylacja.sln -c Release --no-build --nologo --results-directory artifacts/test-results
+
+      - name: Artefakty
+        uses: actions/upload-artifact@v4
+        with:
+          name: wentylacja-autocad
+          if-no-files-found: error
+          path: |
+            artifacts/Wentylacja.bundle.zip
+            artifacts/Wentylacja.dll
+            artifacts/Wentylacja.bundle/Contents/Wentylacja.Core.dll
+            artifacts/Wentylacja.bundle/Contents/Wentylacja.deps.json
+            artifacts/Wentylacja.bundle/PackageContents.xml
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wentylacja-autocad
+          path: dist
+
+      - name: Wydanie GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=$(find dist -name 'Wentylacja.bundle.zip' -print -quit)
+          dll=$(find dist -name 'Wentylacja.dll' -print -quit)
+          test -n "$zip" && test -n "$dll"
+          gh release create "${{ github.ref_name }}" "$zip" "$dll" \
+            --title "Wentylacja ${{ github.ref_name }}" \
+            --notes "Paczka Wentylacja.bundle.zip jest do rozpakowania w %APPDATA%\\Autodesk\\ApplicationPlugins. Plik DLL służy do NETLOAD (razem z Wentylacja.Core.dll i Wentylacja.deps.json z katalogu Contents). AutoCAD 2025 i 2026. Szczegóły w README."
